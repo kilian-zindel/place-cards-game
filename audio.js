@@ -708,7 +708,92 @@
       bed.gain.setValueAtTime(0.25, t + 0.6);
       bed.gain.setTargetAtTime(0, t + 0.6, 0.3);
     },
-    smash: function (t) { smash(t); }
+    smash: function (t) { smash(t); },
+
+    /* --- v2: tricks, twists, troublemakers. All noise is pink, bandpassed. --- */
+    // Lazy Susan: a wooden turntable creak (stick-slip grains speeding up, then slowing), then a small glass ping
+    susan: function (t) {
+      var cur = t, gap = 0.05, k = 0;
+      while (cur < t + 0.6) {
+        var f = rnd(520, 760) * (1 + k * 0.012);
+        noiseHit(cur, { kind: 'pink', f: f, q: 7, dur: 0.018, att: 0.002, g: rnd(0.9, 1.3) });
+        toneHit(cur, { type: 'triangle', f: f * 0.5, dur: 0.02, g: 0.05, att: 0.001 });
+        k++;
+        cur += gap * rnd(0.85, 1.15);
+        gap = cur < t + 0.3 ? Math.max(0.022, gap * 0.85) : gap * 1.18;
+      }
+      var p = t + 0.68, pf = 2093 * Math.pow(2, semis() / 12);
+      [[1, 1, 1], [2.76, 0.1, 0.4]].forEach(function (h) {
+        if (nyq(pf * h[0])) toneHit(p, { f: pf * h[0], dur: 0.45 * h[2], g: 0.1 * h[1], att: 0.002 });
+      });
+    },
+    // a trick fires: a pencil tick mark, short down then a longer flick up
+    trick: function (t) {
+      noiseHit(t, { kind: 'pink', f: 1700, q: 4, dur: 0.02, att: 0.003, g: 1.2 });
+      noiseHit(t + 0.035, { kind: 'pink', f: 2100, fEnd: 2500, q: 3.5, dur: 0.06, att: 0.006, g: 1.0 });
+      toneHit(t, { f: 1500, dur: 0.012, g: 0.04, att: 0.001 });
+    },
+    // a late arrival: the function-room door, the latch, a coat coming off
+    late: function (t) {
+      toneHit(t, { f: 95, fEnd: 52, dur: 0.18, g: 0.7, att: 0.004 });
+      noiseHit(t, { kind: 'pink', type: 'lowpass', f: 420, q: 0.7, dur: 0.09, g: 0.9, att: 0.002 });
+      noiseHit(t + 0.06, { kind: 'pink', f: 1400, q: 5, dur: 0.015, g: 0.5, att: 0.001 });
+      toneHit(t + 0.06, { type: 'triangle', f: 900, dur: 0.03, g: 0.08, att: 0.001 });
+      for (var i = 0; i < 7; i++) {
+        var st = t + 0.3 + i * rnd(0.05, 0.09), f = rnd(1000, 2200);
+        noiseHit(st, { kind: 'pink', f: f, fEnd: f * rnd(0.7, 1.3), q: 1.6, dur: rnd(0.05, 0.12), att: 0.02, g: rnd(0.35, 0.6) });
+      }
+    },
+    // Great-Uncle Ron nods off: a rattly inhale and a soft "pfff"
+    snore: function (t) {
+      var out = gain(0, N.sfx);
+      var lp = filt('lowpass', 380, 1.5, out);
+      var s = osc('sawtooth', 38, t, t + 0.9, lp);
+      s.frequency.linearRampToValueAtTime(46, t + 0.7);
+      noise('pink', t, t + 0.9, gain(0.5, filt('bandpass', 520, 2, out)));
+      out.gain.setValueAtTime(0.0001, t);
+      out.gain.exponentialRampToValueAtTime(0.32, t + 0.45);
+      out.gain.setValueAtTime(0.32, t + 0.6);
+      out.gain.exponentialRampToValueAtTime(0.0001, t + 0.78);
+      noiseHit(t + 0.9, { kind: 'pink', f: 850, fEnd: 600, q: 1.8, dur: 0.35, att: 0.05, g: 0.4 });
+    },
+    // Neil's camera: shutter, mirror slap, a tiny wind-on whirr
+    shutter: function (t) {
+      [0, 0.055].forEach(function (o, k) {
+        noiseHit(t + o, { kind: 'pink', f: k ? 1800 : 2600, q: 4, dur: 0.014, g: k ? 1.4 : 1.7, att: 0.001 });
+        toneHit(t + o, { f: k ? 700 : 1100, fEnd: k ? 400 : 700, dur: 0.02, g: 0.18, att: 0.001 });
+      });
+      var out = gain(0, N.sfx);
+      var w = osc('sawtooth', 260, t + 0.12, t + 0.4, filt('bandpass', 1200, 3, out));
+      w.frequency.linearRampToValueAtTime(220, t + 0.38);
+      out.gain.setValueAtTime(0.0001, t + 0.12);
+      out.gain.exponentialRampToValueAtTime(0.05, t + 0.15);
+      out.gain.setValueAtTime(0.05, t + 0.32);
+      out.gain.exponentialRampToValueAtTime(0.0001, t + 0.38);
+    },
+    // Auntie Val: "tut tut" (two tongue clicks)
+    tut: function (t) {
+      [0, 0.17].forEach(function (o, k) {
+        noiseHit(t + o, { kind: 'pink', f: 2000, q: 6, dur: 0.01, g: 1.1 - k * 0.2, att: 0.001 });
+        toneHit(t + o, { f: 1300, fEnd: 900, dur: 0.018, g: 0.14, att: 0.001 });
+        toneHit(t + o, { f: 260, fEnd: 180, dur: 0.03, g: 0.12, att: 0.002 });
+      });
+    },
+    // sweethearts apart: a small huff through the nose
+    sulk: function (t) {
+      noiseHit(t, { kind: 'pink', f: 650, fEnd: 480, q: 1.6, dur: 0.22, att: 0.03, g: 0.7 });
+      var out = gain(0, N.sfx);
+      var s = osc('triangle', 180, t, t + 0.3, filt('lowpass', 500, 0.8, out));
+      s.frequency.exponentialRampToValueAtTime(140, t + 0.2);
+      out.gain.setValueAtTime(0.0001, t);
+      out.gain.exponentialRampToValueAtTime(0.12, t + 0.03);
+      out.gain.setTargetAtTime(0.0001, t + 0.1, 0.04);
+    },
+    // a relationship revealed: pencil scritch, then the table goes "ooh"
+    reveal: function (t) {
+      penStroke(t, 0.32, 0.9);
+      ooh(t + 0.3);
+    }
   };
 
   /* ------------------------------------------------------------------ */
@@ -881,8 +966,8 @@
     }),
 
     sfx: guard(function (name, arg) {
-      var f = SFX[name];
-      if (f) f(now(), arg);
+      if (typeof name !== 'string' || !Object.prototype.hasOwnProperty.call(SFX, name)) return;   // unknown names no-op
+      SFX[name](now(), arg);
     }),
 
     feudSilence: guard(function () {

@@ -48,8 +48,9 @@
     ]],
     ['SFX', ['pen', 'pickup', 'drop', 'swap', 'dropBar', 'hover', 'heh', 'hmph', 'glass', 'tick', 'chuckle',
       'guffaw', 'cackle', 'sob', 'psst', 'shout', 'gavel', 'sigh', 'cough', 'clink', 'aww', 'organ',
-      'crowdLaugh', 'clatter', 'cork', 'stamp', 'applause', 'smash', 'crossout'].map(function (n) {
-        return [n, function () { A.sfx(n); }];
+      'crowdLaugh', 'clatter', 'cork', 'stamp', 'applause', 'smash', 'crossout',
+      'susan', 'trick', 'late', 'snore', 'shutter', 'tut', 'sulk', 'reveal', 'nosuch (no-op)'].map(function (n) {
+        return [n, function () { A.sfx(n.split(' ')[0]); }];
       }).concat([['pen 0.9s', function () { A.sfx('pen', 0.9); }]])]
   ];
   var root = document.getElementById('groups');
