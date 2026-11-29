@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Place Cards audio test</title>
+<style>
+  body { font: 14px/1.4 system-ui, sans-serif; margin: 16px; background: #f6f1e7; color: #222; }
+  h2 { font-size: 15px; margin: 18px 0 6px; }
+  button { margin: 2px; padding: 5px 9px; font: inherit; cursor: pointer; }
+  #state { font-family: monospace; white-space: pre; background: #fff; padding: 8px; margin-top: 12px; }
+</style>
+</head>
+<body>
+<h1>Place Cards audio audition</h1>
+<div id="groups"></div>
+<div id="state">not initialised</div>
+<script src="audio.js"></script>
+<script>
+(function () {
+  var A = window.PCAudio, bankN = 0;
+  var groups = [
+    ['Setup', [
+      ['init', function () { A.init(); }],
+      ['toggleMute', function () { console.log('muted', A.toggleMute()); }],
+      ['isMuted', function () { console.log('isMuted', A.isMuted()); }]
+    ]],
+    ['Mode', ['seating', 'resolve', 'book', 'silent'].map(function (m) {
+      return ['setMode ' + m, function () { A.setMode(m); }];
+    })],
+    ['Course', [
+      ['resetCourse', function () { A.resetCourse(); bankN = 0; }],
+      ['pushTempo', function () { A.pushTempo(); }],
+      ['pushTempo x8', function () { for (var i = 0; i < 8; i++) A.pushTempo(); }],
+      ['keyChange', function () { A.keyChange(); }],
+      ['bank (next)', function () { A.bank(bankN++, 1); }],
+      ['bank x2 (Nan)', function () { A.bank(bankN, 2); bankN += 2; }],
+      ['bank run of 24', function () {
+        var i = 0, start = bankN, b = 420;
+        (function step() { if (i >= 24) return; A.bank(start + i, 1); A.pushTempo(); i++; bankN++; b = Math.max(110, b * 0.92); setTimeout(step, b); })();
+      }],
+      ['feudSilence', function () { A.feudSilence(); }],
+      ['grace grin', function () { A.grace('grin'); }],
+      ['grace glare', function () { A.grace('glare'); }],
+      ['tag', function () { A.tag(); }],
+      ['weddingWon', function () { A.weddingWon(); }],
+      ['runLost', function () { A.runLost(); }]
+    ]],
+    ['SFX', ['pen', 'pickup', 'drop', 'swap', 'dropBar', 'hover', 'heh', 'hmph', 'glass', 'tick', 'chuckle',
+      'guffaw', 'cackle', 'sob', 'psst', 'shout', 'gavel', 'sigh', 'cough', 'clink', 'aww', 'organ',
+      'crowdLaugh', 'clatter', 'cork', 'stamp', 'applause', 'smash', 'crossout'].map(function (n) {
+        return [n, function () { A.sfx(n); }];
+      }).concat([['pen 0.9s', function () { A.sfx('pen', 0.9); }]])]
+  ];
+  var root = document.getElementById('groups');
+  groups.forEach(function (g) {
+    var h = document.createElement('h2'); h.textContent = g[0]; root.appendChild(h);
+    g[1].forEach(function (b) {
+      var el = document.createElement('button');
+      el.textContent = b[0];
+      el.dataset.api = b[0];
+      el.addEventListener('click', b[1]);
+      root.appendChild(el);
+    });
+  });
+  setInterval(function () {
+    var s = A._state ? A._state() : {};
+    document.getElementById('state').textContent = JSON.stringify(s, null, 1) + '\nlevel ' + (A._meter ? A._meter().toFixed(1) : '') + ' dB';
+  }, 250);
+})();
+</script>
+</body>
+</html>
