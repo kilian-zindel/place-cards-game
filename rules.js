@@ -7,8 +7,8 @@
 
   // ------------------------------------------------------------------ tunables
   var TUNE = {
-    targets: [120, 190, 290, 750],   // rolled W1..W4 targets with the whole address book unlocked
-    targetsStart: [160, 235, 620, 2000], // ...and with only the start set (a new player); in between: geometric blend
+    targets: [120, 190, 290, 700],   // rolled W1..W4 targets with the whole address book unlocked
+    targetsStart: [135, 235, 620, 2000], // ...and with only the start set (a new player); in between: geometric blend
     tutorialTarget: 200,             // authored first-run W1 (C1: faces passes, draft fails)
     peace: 6,                        // Rev. Pauline's ×
     jess: 20,                        // Jess threshold
