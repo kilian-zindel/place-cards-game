@@ -221,20 +221,38 @@
     perc(out.gain, t, 0.42 * vel, 0.006, 0.35);
   }
 
-  // "pah": two squares a hair apart per note, soft lowpass
+  // "pah": a soft electric-piano-ish stab: two triangles a hair apart per note
+  // plus a quiet sine an octave up for the bell, gently lowpassed
   function chordStab(t, notes, vel, dec, dest, cents, sag) {
-    var end = t + dec + 0.1;
+    var end = t + dec + 0.15;
     var out = gain(0, dest);
-    var lp = filt('lowpass', 1600, 0.7, out);
+    var lp = filt('lowpass', 2200, 0.5, out);
+    lp.frequency.setValueAtTime(2200, t);
+    lp.frequency.setTargetAtTime(900, t + 0.01, Math.max(0.05, dec * 0.5));
     var each = gain(0.5 / Math.sqrt(notes.length), lp);
+    var bell = gain(0.12 / Math.sqrt(notes.length), lp);
     notes.forEach(function (m) {
-      [-7, 7].forEach(function (dt) {
-        var o = osc('square', mtof(m), t, end, each);
-        o.detune.setValueAtTime(dt + (cents || 0) + rnd(-2, 2), t);
-        if (sag) o.detune.linearRampToValueAtTime(dt + sag, t + dec);
+      [[-5, 'triangle', each, 1], [5, 'triangle', each, 1], [0, 'sine', bell, 2]].forEach(function (v) {
+        var f = mtof(m) * v[3];
+        if (!nyq(f)) return;
+        var o = osc(v[1], f, t, end, v[2]);
+        o.detune.setValueAtTime(v[0] + (cents || 0) + rnd(-2, 2), t);
+        if (sag) o.detune.linearRampToValueAtTime(v[0] + sag, t + dec);
       });
     });
-    perc(out.gain, t, 0.06 * 5 * vel, 0.005, dec);
+    perc(out.gain, t, 0.5 * vel, 0.006, dec);
+  }
+
+  // brushes on a snare: a soft filtered swish, rolled off above ~4 kHz
+  function brush(t, vel, len, dest) {
+    var out = gain(0, dest);
+    var lp = filt('lowpass', 3800, 0.5, out);
+    var bp = filt('bandpass', 1900, 0.6, lp);
+    noise('pink', t, t + len + 0.1, bp);
+    var g = out.gain, pk = 0.8 * vel;
+    g.setValueAtTime(0.0001, t);
+    g.exponentialRampToValueAtTime(pk, t + Math.min(0.03, len * 0.3));
+    g.exponentialRampToValueAtTime(0.0001, t + len);
   }
 
   // home organ: sine + 2nd at 30% + 4th at 8%, delayed vibrato.
@@ -316,6 +334,11 @@
 
   function playFormBeat(t, d) {
     var ch = FORM[S.bar], T = S.transpose;
+    if (live('brush')) {
+      // brushed waltz: a light tap on 1, longer sweeps on 2 and 3
+      if (S.beat === 0) brush(t + hum(), 0.55, 0.07, N.brush);
+      else brush(t + hum() - 0.02, S.beat === 1 ? 0.8 : 0.6, d * 0.55, N.brush);
+    }
     if (S.beat === 0) {
       if (live('bass')) bassNote(t + hum(), bassNoteOf(ch, T), rnd(0.92, 1), N.bass);
       if (S.grace) { playGrace(t, d, ch, T, S.grace); S.grace = null; }
@@ -476,8 +499,8 @@
     var cur = t, endT = t + dur;
     while (cur < endT) {
       var len = Math.min(rnd(0.025, 0.07), endT - cur + 0.01);
-      var f = rnd(3000, 5000);
-      noiseHit(cur, { f: f, fEnd: f * rnd(0.85, 1.15), q: rnd(1.5, 3), dur: len, att: 0.006, g: rnd(0.25, 0.45) * intensity });
+      var f = rnd(1600, 2800);   // nib on card: papery, not hissy
+      noiseHit(cur, { kind: 'pink', f: f, fEnd: f * rnd(0.85, 1.15), q: rnd(2.5, 4), dur: len, att: 0.006, g: rnd(1.0, 1.6) * intensity });
       cur += len + rnd(0.006, 0.03);
     }
   }
@@ -502,14 +525,14 @@
   }
 
   function cymbal(t) {
-    noiseHit(t, { type: 'highpass', f: 8000, q: 0.7, dur: 1.2, att: 0.003, g: 0.28, dest: N.sting });
-    noiseHit(t, { f: 11000, q: 2, dur: 0.6, att: 0.002, g: 0.12, dest: N.sting });
+    noiseHit(t, { type: 'highpass', f: 8000, q: 0.7, dur: 1.2, att: 0.003, g: 0.14, dest: N.sting });
+    noiseHit(t, { f: 11000, q: 2, dur: 0.6, att: 0.002, g: 0.06, dest: N.sting });
   }
 
   function cutleryTick(t) {
     var f = rnd(2800, 6000);
-    noiseHit(t, { f: f, q: 12, dur: rnd(0.02, 0.05), g: rnd(0.06, 0.16), dest: N.murmur });
-    if (Math.random() < 0.4) noiseHit(t + rnd(0.05, 0.12), { f: f * rnd(0.9, 1.1), q: 12, dur: 0.03, g: rnd(0.04, 0.1), dest: N.murmur });
+    noiseHit(t, { f: f, q: 12, dur: rnd(0.02, 0.05), g: rnd(0.012, 0.03), dest: N.murmur });
+    if (Math.random() < 0.4) noiseHit(t + rnd(0.05, 0.12), { f: f * rnd(0.9, 1.1), q: 12, dur: 0.03, g: rnd(0.008, 0.02), dest: N.murmur });
   }
 
   function smash(t) {
@@ -546,7 +569,7 @@
     },
     dropBar: function (t) { thump(t, 0.4); },
     hover: function (t) {
-      noiseHit(t, { f: 3200, fEnd: 2600, q: 0.6, dur: 0.04, att: 0.008, g: 0.063 });
+      noiseHit(t, { kind: 'pink', f: 2200, fEnd: 1800, q: 1.5, dur: 0.04, att: 0.008, g: 0.16 });
     },
     heh: function (t) {
       var p = rnd(200, 240);
@@ -605,7 +628,7 @@
     },
     psst: function (t) {
       noiseHit(t, { type: 'lowpass', f: 900, q: 0.7, dur: 0.008, g: 0.15, att: 0.001 });
-      noiseHit(t + 0.015, { type: 'highpass', f: 4000, q: 0.8, dur: 0.135, att: 0.03, g: 0.22 });
+      noiseHit(t + 0.015, { f: 3000, q: 1.2, dur: 0.135, att: 0.03, g: 0.24 });
     },
     shout: function (t) {
       var out = gain(0, N.sfx);
@@ -693,10 +716,12 @@
   /* ------------------------------------------------------------------ */
 
   var MODES = {
-    seating: { murmur: 1,     bass: 0.45, chord: 0.4, mel: 0,    band: 1 },
-    resolve: { murmur: 0.355, bass: 1,    chord: 1,   mel: 1,    band: 1 },   // -9 dB murmur
-    book:    { murmur: 0,     bass: 0,    chord: 0,   mel: 0.55, band: 1 },
-    silent:  { murmur: 0,     bass: 0,    chord: 0,   mel: 0,    band: 0 }
+    // the band plays softer while you seat people; murmur bus gain is relative to
+    // an already very quiet bed (see build), so it always sits >20 dB under the band
+    seating: { murmur: 1,     bass: 0.7,  chord: 0.65, mel: 0.45, brush: 0.7, band: 1 },
+    resolve: { murmur: 0.5,   bass: 1,    chord: 1,    mel: 1,    brush: 1,   band: 1 },
+    book:    { murmur: 0,     bass: 0,    chord: 0,    mel: 0.55, brush: 0,   band: 1 },
+    silent:  { murmur: 0,     bass: 0,    chord: 0,    mel: 0,    brush: 0,   band: 0 }
   };
 
   function applyMode(tc) {
@@ -744,30 +769,32 @@
     N.sting = gain(1, N.band);
     N.murmur = gain(0, N.mix);
     N.sfx = gain(1, N.mix);
+    N.brush = gain(0, N.band);
 
     // murmur: brown noise, bandpassed, breathing on two slow LFOs
     var t = ctx.currentTime;
-    var bp = filt('bandpass', 520, 0.9, null);
-    var am = gain(0.55, N.murmur);
+    var dark = filt('lowpass', 1400, 0.5, N.murmur);   // far away: no hiss
+    var bp = filt('bandpass', 480, 0.9, null);
+    var am = gain(0.55, dark);
     var src = ctx.createBufferSource();
     src.buffer = buffers.brown; src.loop = true;
     src.connect(bp);
-    var lvl = gain(1.6, am);
+    var lvl = gain(0.045, am);
     bp.connect(lvl);
     [[0.13, 0.25], [0.31, 0.17]].forEach(function (p) {
       var l = ctx.createOscillator(); l.frequency.value = p[0];
-      var lg = gain(p[1], am.gain); l.connect(lg); l.start(t);
+      var lg = gain(p[1] * 0.55, am.gain); l.connect(lg); l.start(t);
     });
     src.start(t);
     // a faint upper "babble" band so it reads as people, not traffic
     var src2 = ctx.createBufferSource();
     src2.buffer = buffers.pink; src2.loop = true;
     var bp2 = filt('bandpass', 1100, 1.6, null);
-    var am2 = gain(0.5, N.murmur);
-    src2.connect(bp2); bp2.connect(gain(0.22, am2));
+    var am2 = gain(0.5, dark);
+    src2.connect(bp2); bp2.connect(gain(0.008, am2));
     [[0.23, 0.2], [0.071, 0.2]].forEach(function (p) {
       var l = ctx.createOscillator(); l.frequency.value = p[0];
-      var lg = gain(p[1], am2.gain); l.connect(lg); l.start(t);
+      var lg = gain(p[1] * 0.5, am2.gain); l.connect(lg); l.start(t);
     });
     src2.start(t, 1.3);
 
