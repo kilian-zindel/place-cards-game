@@ -1,7 +1,7 @@
-// node test-rules.js  -- Place Cards v2 rules engine tests (bible v2, B + F3)
+// node test/rules.test.js -- Place Cards rules engine tests
 'use strict';
 var assert = require('assert');
-var R = require('./rules.js');
+var R = require('../rules.js');
 
 var pass = 0, D = '_dummy';
 function ok(c, msg) { assert.ok(c, msg); pass++; }

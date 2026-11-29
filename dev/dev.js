@@ -1,4 +1,4 @@
-/* Place Cards: dev.js — canned states for screenshots and the "every trick visibly fires" check (bible E4).
+/* Place Cards: dev.js — canned states for screenshots and the "every trick visibly fires" check.
  *
  * Loaded by index.html only when the URL has ?dev. Never loaded in normal play.
  *   ?dev=tricks   tricks + hires (Open Bar, Speeches First, Lazy Susan, Spare Pencil, Gossip, Fenwick, Maureen, Sue, Bisset)
@@ -227,7 +227,7 @@
     if (sc.twist) courses[c].twist = sc.twist;
     var guests = sc.seats.concat(sc.bar || []).filter(Boolean);
     return {
-      idx: sc.twist && sc.twist.id === 'dancing' ? 1 : 2, couple: 'Dev & Test', venue: 'dev.js: ' + sc.id,
+      idx: sc.twist && sc.twist.id === 'dancing' ? 1 : 2, couple: 'Dev & Test', venue: 'dev: ' + sc.id,
       intro: sc.label, chairs: sc.n, guests: guests, ringed: (sc.ringed || []).slice(), target: 999999,
       draft: null, courses: courses, dev: true
     };

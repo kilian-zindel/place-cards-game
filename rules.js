@@ -1,6 +1,6 @@
 /* Place Cards v2: pure rules engine. No DOM, no canvas, no audio.
  * Defines window.PCRules (and module.exports for node).
- * Spec: bible v2, sections B (rules), C (balance; tune only via TUNE), F2/F3 (API, events).
+ * All balance numbers live in TUNE; check changes with tools/balance-sim.js.
  */
 (function (root) {
   'use strict';
@@ -9,7 +9,7 @@
   var TUNE = {
     targets: [120, 190, 290, 700],   // rolled W1..W4 targets with the whole address book unlocked
     targetsStart: [135, 235, 620, 2000], // ...and with only the start set (a new player); in between: geometric blend
-    tutorialTarget: 200,             // authored first-run W1 (C1: faces passes, draft fails)
+    tutorialTarget: 200,             // authored first-run W1 (a careful first seating passes, the draft fails)
     peace: 6,                        // Rev. Pauline's ×
     jess: 20,                        // Jess threshold
     jessMul: 3,
@@ -585,7 +585,7 @@
         var free = lst.filter(function (g) { return !edged[g] && GUESTS[g].kind !== 'pro'; });
         if (free.length < 2) break;
         shuffle(free, re);
-        // W1 has no relationships among its list (B6), so never join two W1 guests
+        // W1 has no relationships among its list so never join two W1 guests
         var a0 = free[0], b0 = null;
         for (i = 1; i < free.length; i++) if (!(has(w1list, a0) && has(w1list, free[i]))) { b0 = free[i]; break; }
         if (b0 === null) { edged[a0] = 1; continue; }

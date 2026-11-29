@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-/* Place Cards v2 balance harness (bible v2, section C).
- *   node sim/bal2.js [--seeds 200] [--best 60] [--climb 20] [--workers 8] [--set both|all|start]
+/* Place Cards v2 balance harness (run: node tools/balance-sim.js).
+ *   node tools/balance-sim.js [--seeds 200] [--best 60] [--climb 20] [--workers 8] [--set both|all|start]
  * Reuses rules.js directly. Prints the one-screen report and the acceptance checks; exits 1 on a failed check.
  */
 'use strict';

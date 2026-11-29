@@ -1,0 +1,17 @@
+# Private notes, design docs and screenshots
+notes/
+
+# Claude / AI tooling
+.claude/
+CLAUDE.md
+CLAUDE.local.md
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+
+# Node
+node_modules/

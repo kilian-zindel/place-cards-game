@@ -1,0 +1,10 @@
+{
+  "name": "place-cards",
+  "version": "2.0.0",
+  "private": true,
+  "description": "A seating-plan roguelike. Seat the guests, tap the glass, and watch one joke go round the table.",
+  "scripts": {
+    "test": "node test/rules.test.js",
+    "sim": "node tools/balance-sim.js"
+  }
+}

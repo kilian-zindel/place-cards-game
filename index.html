@@ -24,7 +24,7 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
   try {
     if (!/[?&]dev(=|&|$)/.test(location.search)) return;
     var s = document.createElement('script');
-    s.src = 'dev.js';
+    s.src = 'dev/dev.js';
     document.body.appendChild(s);
   } catch (e) { /* never break the game */ }
 })();
